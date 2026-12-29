@@ -1,62 +1,104 @@
-import type { Post } from "./types.js";
+import { Post } from "./types"
 
-import { getPosts,
-      getPostCount
- } from "./posts";
+import {
+      getPosts
+} from "./posts.js"
 
-function createPostCard(post: Post): HTMLElement{
+let editingPostId: string | null = null;
 
-      const card = document.createElement("li")
-      card.className = "message-card";
-      card.dataset.messageId = post.id
-
-      const header = document.createElement("div")
-      header.className = "message-header";
-
-      const text = document.createElement("div");
-
-      const title = document.createElement("h3")
-      title.textContent = post.name;
-
-      const description = document.createElement("p")
-      description.className = "message-description";
-      description.textContent = post.message || "No message provided";
-
-      text.append(title, description)
-
-      return text
+export function getEditingPostId(): string | null {
+      return editingPostId;
 }
 
-export function renderPosts(postList: Post[] = getPosts()): void {
-      const list = document.querySelector("#post-list")
-      //const count = document.querySelector<HTMLElement>("#entry-count")
-      //const emptyState = document.querySelector<HTMLElement>("#empty-state")
+export function showFormError(message: string): void {
+  const errorElement = document.querySelector("#form-error");
 
-      if(!list )
-      {
-            return;
-      }
-
-      //list.replaceChildren();
-
-      const postCount = getPostCount(postList);
-      /*count.textContent = `${postCount} ${postCount === 1 ? "message" : "messages"}`;
-
-      emptyState.hidden = postCount > 0;
-      emptyState.textContent = getPostCount() === 0
-            ? "No messages available."
-        : "No messages match your filters.";
-*/
-        for (const message of postList) {
-            list.append(createPostCard(message))
-        }
-
+  if (errorElement) {
+    errorElement.textContent = message;
+  }
 }
 
-export function getVisiblePosts(): Post[] {
-      return getPosts();
+function createPostCard(post: Post): HTMLLIElement {
+  const postCard = document.createElement("li");
+
+  postCard.classList.add("post-card");
+
+  postCard.dataset.postId = post.id;
+
+  // Post header
+
+  const header = document.createElement("div");
+
+  header.classList.add("post-header");
+
+  const content = document.createElement("div");
+
+  const title = document.createElement("h3");
+
+  title.textContent = post.name;
+
+  const description = document.createElement("p");
+
+  description.classList.add("post-message");
+
+  description.textContent = post.message ?? "No message provided";
+
+  content.append(title, description);
+
+  header.append(content);
+
+  postCard.append(header);
+
+  // Created at date
+
+  const createdDate = document.createElement("p");
+
+  createdDate.classList.add("post-date");
+
+  const formattedDate = new Date(post.createdAt).toLocaleDateString("sv-SE");
+
+  createdDate.textContent = `Created: ${formattedDate}`;
+
+  postCard.append(createdDate);
+
+  // Edit post
+  /*const editButton = document.createElement("button")
+
+      editButton.type = "button"
+
+      editButton.textContent = "Edit"
+
+      editButton.classList.add("button")
+
+      editButton.setAttribute("aria-label", `Èdit ${post.name}`);
+
+      editButton.addEventListener("click", ()=>{
+            
+      })*/
+
+  // Delete button
+  /*
+  const deleteButton = document.createElement("button")
+
+  deleteButton.type = "button"*/
+
+  return postCard;
+}
+
+
+function renderPosts(postList: Post[] = getPosts()): void {
+  const postListElement = document.querySelector("#post-list");
+
+  if (!postListElement) {
+    return;
+  }
+
+  postList.forEach((post) => {
+    const postCard = createPostCard(post);
+    postListElement.append(postCard);
+  });
 }
 
 export function renderApp(): void {
-  renderPosts(getVisiblePosts());
+  renderPosts(getPosts());
 }

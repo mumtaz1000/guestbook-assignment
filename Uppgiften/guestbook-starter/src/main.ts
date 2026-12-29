@@ -1,24 +1,11 @@
-import { getVisiblePosts } from "./render.js";
+//import { getVisiblePosts } from "./render.js";
 import { Post } from "./types.js";
 
 // ==============================
 // Data
 // ==============================
 
-export const posts: Post[] = [
-  {
-    id: "1",
-    name: "example 1",
-    message: "Lorem ipsum",
-    createdAt: "13-2-02",
-  },
-  {
-    id: "2",
-    name: "example 2",
-    message: "Lorem ipsum",
-    createdAt: "13-2-02",
-  },
-];
+export const posts: Post[] = [];
 
 let editingPostId: string | null = null;
 
