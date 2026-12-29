@@ -1,3 +1,4 @@
+import { getVisiblePosts } from "./render.js";
 import { Post } from "./types.js";
 
 // ==============================
@@ -18,6 +19,8 @@ export const posts: Post[] = [
     createdAt: "13-2-02",
   },
 ];
+
+let editingPostId: string | null = null;
 
 const STORAGE_KEY = "guest-book-messages";
 
@@ -157,7 +160,7 @@ function getBackup(): Post[] {
 // Rendering
 // ==============================
 
-function showFormError(name: string, message: string): void {
+function showFormError(message: string): void {
   const errorElement = document.querySelector("#form-error");
 
   if (errorElement) {
@@ -249,6 +252,114 @@ function renderPosts(postList: Post[] = posts): void {
 
 }
 
-renderPosts(posts)
-addPost("mmo","New message")
-renderPosts(posts)
+function renderApp(): void {
+      renderPosts(getPosts())
+}
+
+addPost("momo","New message from momo")
+renderApp()
+
+// ==============================
+// Rendering
+// ==============================
+
+function initializeFormEvents(): void {
+      const newTaskButton = document.querySelector<HTMLButtonElement>("#create-post-button")
+
+      const formSection = document.querySelector<HTMLElement>("#post-form-section")
+
+      const form = document.querySelector<HTMLFormElement>("#guestbook-form")
+
+      const authorName = document.querySelector<HTMLInputElement>("#name")
+
+      const messageInput = document.querySelector<HTMLTextAreaElement>("#message")
+
+      // Form submission
+
+      if (
+            form &&
+            authorName &&
+            messageInput
+      ) {
+            form.addEventListener("submit", (event) => {
+                  event.preventDefault();
+
+                  showFormError("");
+                  //showFeedback("")
+
+                  // Read from values
+
+                  const name = authorName.value.trim()
+
+                  const message = messageInput.value.trim()
+
+                  // Validate post
+                  const validationError = validatePost(
+                        name,
+                        message
+                  )
+
+                  if (validationError !== null) {
+                        showFormError(validationError)
+
+                        return;
+                  }
+
+                  // Create or update post
+                  // need to create feedback message
+
+                  let feedbackMessage: string
+
+                  if (editingPostId !== null) {
+                        const existingPost = getPostById(editingPostId)
+
+                        if (!existingPost) {
+                              showFormError("Task not found!")
+
+                              return
+                        }
+
+                        updatePost(
+                              editingPostId,
+                              name,
+                              message
+                        );
+
+                        feedbackMessage = "Post updated successfully!"
+                  } else {
+                        const post = addPost(
+                              name,
+                              message
+                        )
+
+                        if (!post) {
+                              showFormError(
+                                    "Could not create post!"
+                              )
+
+                              return;
+                        }
+
+                        feedbackMessage = "Task created successfully!"
+                  }
+
+                  renderApp()
+
+
+            })
+      }
+}
+
+function initializeEvents(): void {
+      initializeFormEvents()
+}
+
+// ========================================
+// Application
+// ========================================
+
+posts.push(...loadPosts())
+
+initializeEvents()
+
+renderApp()
