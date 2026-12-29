@@ -1,15 +1,13 @@
 //import { getVisiblePosts } from "./render.js";
+import { posts } from "./posts.js";
+import { loadPosts, savePosts } from "./storage.js";
 import { Post } from "./types.js";
 
 // ==============================
 // Data
 // ==============================
 
-export const posts: Post[] = [];
-
 let editingPostId: string | null = null;
-
-const STORAGE_KEY = "guest-book-messages";
 
 // ==============================
 // Application logic
@@ -17,36 +15,6 @@ const STORAGE_KEY = "guest-book-messages";
 
 // Storage
 
-function savePosts(): void {
-  try {
-    const json = JSON.stringify(posts);
-
-    localStorage.setItem(STORAGE_KEY, json);
-  } catch (error) {
-    console.warn("Could not save messages", error);
-  }
-}
-
-function loadPosts(): Post[] {
-  try {
-    const savedPosts = localStorage.getItem(STORAGE_KEY);
-
-    if (savedPosts === null) {
-      return [];
-    }
-
-    const parsedPosts: unknown = JSON.parse(savedPosts);
-
-    if (!Array.isArray(parsedPosts)) {
-      throw new Error("Stored tasks must be an array");
-    }
-
-    return parsedPosts;
-  } catch (error) {
-    console.warn("Could not load messages: ", error);
-    return [];
-  }
-}
 
 function validatePost(name: string, message: string): string | null {
   if (name.trim() === "") {
@@ -242,10 +210,6 @@ function renderPosts(postList: Post[] = posts): void {
 function renderApp(): void {
       renderPosts(getPosts())
 }
-
-addPost("momo","New message from momo")
-renderApp()
-
 // ==============================
 // Rendering
 // ==============================

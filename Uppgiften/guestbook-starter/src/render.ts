@@ -18,6 +18,10 @@ export function showFormError(message: string): void {
   }
 }
 
+/*function showStorageError(message: string) {
+      const element = document.querySelector<HTMLElement>("")
+}
+*/
 function createPostCard(post: Post): HTMLLIElement {
   const postCard = document.createElement("li");
 

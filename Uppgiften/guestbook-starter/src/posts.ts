@@ -90,6 +90,15 @@ function removePost(id: string): void {
   console.log(`Post removed: ${removePost.name}`);
 }
 
+function getPostCount(postList: Post[] = posts): number {
+  return postList.length;
+}
+
+function getBackup(): Post[] {
+  return structuredClone(posts);
+}
+
+
 export function initializePosts(initializePosts: Post[]): void {
   posts.length = 0;
   posts.push(...initializePosts)
