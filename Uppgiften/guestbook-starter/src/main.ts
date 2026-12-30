@@ -1,5 +1,5 @@
 //import { getVisiblePosts } from "./render.js";
-import { posts } from "./posts.js";
+import { addPost, getPosts, posts, validatePost } from "./posts.js";
 import { loadPosts, savePosts } from "./storage.js";
 import { Post } from "./types.js";
 
@@ -14,50 +14,6 @@ let editingPostId: string | null = null;
 // ==============================
 
 // Storage
-
-
-function validatePost(name: string, message: string): string | null {
-  if (name.trim() === "") {
-    return "Author name cannot be empty!";
-  }
-
-  if (message.trim() === "") {
-    return "Message cannot be empty!";
-  }
-
-  if (message && message.trim().length > 300) {
-    return "cannot exceed 300 characters!";
-  }
-  return null;
-}
-
-function addPost(name: string, message: string): Post | undefined {
-  const validationError = validatePost(name, message);
-
-  if (validationError !== null) {
-    console.log(validationError);
-    return undefined;
-  }
-
-  const post: Post = {
-    id: crypto.randomUUID(),
-    name: name.trim(),
-    message: message.trim(),
-    createdAt: new Date().toISOString(),
-  };
-
-  posts.push(post);
-
-  savePosts();
-
-  console.log(`Post created by ${post.name}`);
-
-  return post;
-}
-
-function getPosts(): Post[] {
-  return posts;
-}
 
 function getPostById(id: string): Post | undefined {
   return posts.find((post) => post.id === id);
