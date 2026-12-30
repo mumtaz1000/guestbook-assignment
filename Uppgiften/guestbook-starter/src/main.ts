@@ -1,5 +1,5 @@
 //import { getVisiblePosts } from "./render.js";
-import { addPost, getPosts, posts, validatePost } from "./posts.js";
+import { addPost, getPostById, getPosts, posts, updatePost, validatePost } from "./posts.js";
 import { loadPosts, savePosts } from "./storage.js";
 import { Post } from "./types.js";
 
@@ -15,57 +15,6 @@ let editingPostId: string | null = null;
 
 // Storage
 
-function getPostById(id: string): Post | undefined {
-  return posts.find((post) => post.id === id);
-}
-
-function updatePost(id: string, name: string, message: string): void {
-  const post = getPostById(id);
-
-  if (!post) {
-    console.log("Post not found!");
-    return;
-  }
-
-  const validationError = validatePost(name, message);
-
-  if (validationError !== null) {
-    console.log(validationError);
-    return;
-  }
-
-  post.name = name.trim();
-  post.message = message.trim();
-
-  savePosts();
-
-  console.log(`Post updated: ${post.name}`);
-}
-
-function removePost(id: string): void {
-  const index = posts.findIndex((post) => post.id === id);
-
-  if (index === -1) {
-    console.log("Post not found!");
-    return;
-  }
-
-  const removePost = posts[index];
-
-  posts.splice(index, 1);
-
-  savePosts();
-
-  console.log(`Post removed: ${removePost.name}`);
-}
-
-function getPostCount(postList: Post[] = posts): number {
-  return postList.length;
-}
-
-function getBackup(): Post[] {
-  return structuredClone(posts);
-}
 
 // ==============================
 // Rendering
