@@ -4,85 +4,100 @@ import {
       validatePost,
       getPostById
       
-} from "./posts"
+} from "./posts.js"
 
-import { getEditingPostId, showFormError, renderApp } from "./render";
+import { getEditingPostId, showFormError, renderApp } from "./render.js";
 
 const editingPostId = getEditingPostId();
 
-function initializeFormEvents(): void {
-  const newTaskButton = document.querySelector<HTMLButtonElement>(
-    "#create-post-button",
-  );
+export function initializeFormEvents(): void {
+      const newTaskButton = document.querySelector<HTMLButtonElement>("#create-post-button")
 
-  const formSection = document.querySelector<HTMLElement>("#post-form-section");
+      const formSection = document.querySelector<HTMLElement>("#post-form-section")
 
-  const form = document.querySelector<HTMLFormElement>("#guestbook-form");
+      const form = document.querySelector<HTMLFormElement>("#guestbook-form")
 
-  const authorName = document.querySelector<HTMLInputElement>("#name");
+      const authorName = document.querySelector<HTMLInputElement>("#name")
 
-  const messageInput = document.querySelector<HTMLTextAreaElement>("#message");
+      const messageInput = document.querySelector<HTMLTextAreaElement>("#message")
 
-  // Form submission
+      // Form submission
 
-  if (form && authorName && messageInput) {
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
+      if (
+            form &&
+            authorName &&
+            messageInput
+      ) {
+            form.addEventListener("submit", (event) => {
+                  event.preventDefault();
 
-      showFormError("");
-      //showFeedback("")
+                  showFormError("");
+                  //showFeedback("")
 
-      // Read from values
+                  // Read from values
 
-      const name = authorName.value.trim();
+                  const name = authorName.value.trim()
 
-      const message = messageInput.value.trim();
+                  const message = messageInput.value.trim()
 
-      // Validate post
-      const validationError = validatePost(name, message);
+                  // Validate post
+                  const validationError = validatePost(
+                        name,
+                        message
+                  )
 
-      if (validationError !== null) {
-        showFormError(validationError);
+                  if (validationError !== null) {
+                        showFormError(validationError)
 
-        return;
+                        return;
+                  }
+
+                  // Create or update post
+                  // need to create feedback message
+
+                  let feedbackMessage: string
+
+                  if (editingPostId !== null) {
+                        const existingPost = getPostById(editingPostId)
+
+                        if (!existingPost) {
+                              showFormError("Task not found!")
+
+                              return
+                        }
+
+                        updatePost(
+                              editingPostId,
+                              name,
+                              message
+                        );
+
+                        feedbackMessage = "Post updated successfully!"
+                  } else {
+                        const post = addPost(
+                              name,
+                              message
+                        )
+
+                        if (!post) {
+                              showFormError(
+                                    "Could not create post!"
+                              )
+
+                              return;
+                        }
+
+                        feedbackMessage = "Task created successfully!"
+                  }
+
+                  renderApp()
+
+            })
       }
-
-      // Create or update post
-      // need to create feedback message
-
-      let feedbackMessage: string;
-
-      if (editingPostId !== null) {
-        const existingPost = getPostById(editingPostId);
-
-        if (!existingPost) {
-          showFormError("Post not found!");
-
-          return;
-        }
-
-        updatePost(editingPostId, name, message);
-
-        feedbackMessage = "Post updated successfully!";
-      } else {
-        const post = addPost(name, message);
-
-        if (!post) {
-          showFormError("Could not create post!");
-
-          return;
-        }
-
-        feedbackMessage = "Task created successfully!";
-      }
-
-      renderApp();
-    });
-  }
 }
 
 export function initializeEvents(): void {
-  initializeFormEvents();
+      initializeFormEvents()
 }
 
 
