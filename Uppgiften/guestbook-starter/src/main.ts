@@ -1,5 +1,6 @@
 //import { getVisiblePosts } from "./render.js";
 import { addPost, getPostById, getPosts, posts, updatePost, validatePost } from "./posts.js";
+import { renderApp } from "./render.js";
 import { loadPosts, savePosts } from "./storage.js";
 import { Post } from "./types.js";
 
@@ -95,26 +96,7 @@ function createPostCard(post: Post): HTMLLIElement {
       return postCard;
 }
 
-function renderPosts(postList: Post[] = posts): void {
-      const postListElement = document.querySelector("#post-list")
 
-      if(! postListElement)
-      {
-            return;
-      }
-
-      postList.forEach(
-            (post) => {
-                  const postCard = createPostCard(post);
-                  postListElement.append(postCard)
-             }
-      )
-
-}
-
-function renderApp(): void {
-      renderPosts(getPosts())
-}
 // ==============================
 // Rendering
 // ==============================
@@ -200,7 +182,6 @@ function initializeFormEvents(): void {
                   }
 
                   renderApp()
-
 
             })
       }
